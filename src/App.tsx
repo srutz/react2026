@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useState, type ReactNode } from "react";
 type Quote = {
   id: number; quote: string; author: string;
 }
@@ -28,10 +29,25 @@ function QuotePanel({ quote } : { quote: Quote}) {
     </div>
   )
 }
+function VerticalPanel({ children } : { children: ReactNode}) {
+  return (<div className="flex flex-col gap-4 p-2">{children}</div>)
+}
 
 export function App() {
+  const PAGE_SIZE = 3
+  const [ skip, setSkip ] = useState(0)
+  const { data } = useQuotes({ limit: PAGE_SIZE, skip })
   return (
-    <div>Hello World</div>
+    <VerticalPanel>
+      <div className="flex gap-4">
+        <button onClick={() => setSkip(skip - PAGE_SIZE)}>Prev</button>
+        <button onClick={() => setSkip(skip + PAGE_SIZE)}>Next</button>
+        Skip={skip}
+      </div>
+      {data?.quotes.map((q) => { 
+        return <QuotePanel key={q.id} quote={q} /> 
+    })}
+    </VerticalPanel>
   )
 }
   
