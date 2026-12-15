@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query"
-import { useState, type ReactNode } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
+import { LucideRefreshCcw } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 type Quote = {
   id: number; quote: string; author: string;
 }
@@ -13,12 +14,17 @@ async function getQuotes({ limit, skip }
       + "?limit=" + limit + "&skip=" + skip)
   return res.json() as Promise<QuoteResponse>
 }
-function useQuotes({ limit = 3, skip }
+function quotesOptions({ limit = 3, skip }
      : { limit?: number, skip: number }) {
-  return useQuery({
+  return queryOptions({
+    staleTime: 100 * 60 * 1_000,
     queryKey: [ "quotes", limit, skip],
     queryFn: () => getQuotes({ limit, skip })
   })
+}
+function useQuotes({ limit, skip }
+     : { limit?: number, skip: number }) {
+  return useQuery(quotesOptions({ limit, skip }))
 }
 function QuotePanel({ quote } : { quote: Quote}) {
   return (
@@ -36,13 +42,14 @@ function VerticalPanel({ children } : { children: ReactNode}) {
 export function App() {
   const PAGE_SIZE = 3
   const [ skip, setSkip ] = useState(0)
-  const { data } = useQuotes({ limit: PAGE_SIZE, skip })
+  const { data, refetch } = useQuotes({ limit: PAGE_SIZE, skip })
   return (
     <VerticalPanel>
       <div className="flex gap-4">
         <button onClick={() => setSkip(skip - PAGE_SIZE)}>Prev</button>
         <button onClick={() => setSkip(skip + PAGE_SIZE)}>Next</button>
         Skip={skip}
+        <button onClick={() => refetch()}><LucideRefreshCcw size={12}/></button>
       </div>
       {data?.quotes.map((q) => { 
         return <QuotePanel key={q.id} quote={q} /> 

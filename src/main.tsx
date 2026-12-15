@@ -9,7 +9,7 @@ import "./globals.css";
 const queryClient = new QueryClient({
 	defaultOptions: {
 		queries: {
-			staleTime: 100 * 60 * 1_000,
+			staleTime: 5 * 1_000,
 			gcTime: 500 * 60 * 1_000,
 		},
 	},
